@@ -1,3 +1,5 @@
+🇩🇪 [Deutsche Version](README.de.md)
+
 Shared state with persistence, notification, and history
 ========================================================
 
@@ -32,7 +34,7 @@ thing:
 | | Link in/out | Shared state |
 |---|---|---|
 | Current value on demand | No, only the next message | Yes, via `global.state` (function or Change node) |
-| New or redeployed flow | Waits for the next event | get-shared-state sends the current value on startup, if the state has one (_Trigger on init_, on by default) |
+| New or redeployed flow | Waits for the next event | get-shared-state sends the current value on startup, if the state has one (_Fire On_ set to _Initializing_ or _Both_; _Both_ is the default) |
 | Repeated identical values | Every message is passed on | Only real changes trigger |
 | Previous value, time of change | Track it yourself | `prev`, `timestamp`, `history` in every message |
 | After a Node-RED restart | Nothing | Value restored (with _Persist_ on) |
@@ -57,7 +59,7 @@ Typical uses in a home automation setup:
 ## Data Typing
 
 State nodes can specify data types offering inbound type conversions, min/max
-limiting, and unit of measue awareness and conversion.
+limiting, and unit of measure awareness and conversion.
 
 ## Setting State
 
@@ -71,7 +73,7 @@ saved to disk only if the state node's _Persist_ option is on (see _Shared State
 
 If data type is specified, setting state will assure the correct data type is represented.
 
-State nodes with compatible units of measure can be chaned for unit of measure conversion.
+State nodes with compatible units of measure can be chained for unit of measure conversion.
 
 ## Getting State
 
@@ -84,14 +86,14 @@ The getState node can be dropped onto any flow to trigger a message on initializ
 state change. The _msg.topic_ contains the state name, the _msg.payload_ contains the state value,
 and the _msg.state_ object contains an object with the following structure 
 `{value:value, prev:prev_value, timestamp:num, history:history, config:config}`, where the _history_ object
-is an array of `{val:value, ts=num}` objects. Timestamps are milliseconds from the Unix epoch
+is an array of `{val:value, ts:num}` objects. Timestamps are milliseconds from the Unix epoch
 because they serialize nicely, they work well for `Date()` construction, and they simplify
 computing durations between timestamps. The `config` element is the state configuration, containing
 any metadata defined on the state node such as data type, unit of measure, etc.
 
 ### Shared State with Global Context
 
-The global context object contains a _state_ element - an object containg the current state 
+The global context object contains a _state_ element - an object containing the current state 
 and history for all state elements in all flows. This is available for all function and
 custom nodes needing to use logical state to perform their task.
 
@@ -188,8 +190,8 @@ All examples except _persistence.json_ use _Persist_ _Off_ and write nothing to 
 
 ## Installation
 
-1. Open the Node-RED dashboard
-1. Select the _Manage Pallete_ menu item
+1. Open the Node-RED editor
+1. Select the _Manage palette_ menu item
 1. Select the _Install_ tab
 1. Enter `node-red-contrib-state` into the search
 1. Press the `install` button for this module
