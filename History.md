@@ -4,6 +4,8 @@
   * Clear error instead of TypeError when global 'state' is already used (#8)
   * German README (README.de.md); README typo fixes
   * German help texts in the editor
+  * Help: msg.topic documented, get-shared-state intro reflects Fire On,
+    typo fixes
 
 1.7.0 - 11/26/2026
 ==================
