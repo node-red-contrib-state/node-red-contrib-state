@@ -183,7 +183,7 @@ lassen (oder nach der Installation des Pakets über _Import → Examples → nod
   `global.get("state").exampleRoomOccupied.value` und einmal von einem Change-Node, der `msg.occupied` aus
   `global.state.exampleRoomOccupied.value` setzt. Beide senden den Wert an einen Debug-Node.
 * [units.json](examples/units.json): `exampleTempC` (Einheit C) wird über einen get-shared-state-Node an den
-  set-shared-state-Node von `exampleTempF` (Einheit F, _Precision_ 1 (eine Nachkommastelle)) weitergegeben. Da die Nachricht die
+  set-shared-state-Node von `exampleTempF` (Einheit F, _precision_ 1 (eine Nachkommastelle)) weitergegeben. Da die Nachricht die
   Quelleinheit in `msg.state.config` mitführt, wird der Wert umgerechnet, zum Beispiel 21,5 C in 70,7 F.
 * [logical-state.json](examples/logical-state.json): Ein Function-Node leitet den logischen Zustand
   `examplePersonInRoom` aus den physischen Zuständen `exampleMotion` und `exampleDoorOpen` ab (Bewegung
