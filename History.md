@@ -1,4 +1,4 @@
-1.7.1 - unreleased
+1.7.1 - 11/29/2026
 ==================
 
   * Clear error instead of TypeError when global 'state' is already used (#8)
