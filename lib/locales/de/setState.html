@@ -1,0 +1,13 @@
+<script type="text/x-red" data-help-name="set-shared-state">
+ <h4>Gemeinsamen Zustand setzen</h4>
+ <hr/>
+ <p>
+   Mit diesem Node wird der gemeinsame Zustand geändert. Um den Zustand zu ändern, wird der neue Wert in <i>msg.payload</i> gesendet.
+ </p>
+ <h4>Konfiguration</h4>
+ <ul>
+   <li><b>State</b> - Verweis auf den gemeinsamen Zustand. Er wird separat definiert, damit ihn viele <i>getState</i>- und <i>setState</i>-Nodes gemeinsam nutzen können.</li>
+   <li><b>Provide output</b> - Versieht den Node mit einem Ausgang, an den nachfolgende Nodes angeschlossen werden können.</li>
+   <li><b>Fire On</b> - Ist <i>Provide output</i> angehakt, wird der aktuelle Zustand bei einem oder beiden von zwei Ereignissen gesendet. Mit <i>Initializing</i> wird der Flow nur bei der Initialisierung ausgelöst, mit <i>State Change</i> nur bei einer Zustandsänderung, mit <i>Both</i> bei beidem. Beim Update von einer früheren Version wird <i>Both</i> gewählt, wenn bisher <i>Init</i> angehakt war, sonst <i>State Change</i>, damit das bisherige Verhalten erhalten bleibt.</li>
+ </ul>
+</script>

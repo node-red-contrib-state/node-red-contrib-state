@@ -1,0 +1,27 @@
+<script type="text/x-red" data-help-name="get-shared-state">
+ <h4>Gemeinsamen Zustand abfragen</h4>
+ <hr/>
+ Dieser Node startet bei der Initialisierung und/oder bei einer Zustandsänderung einen neuen Flow, je nach Einstellung von <i>Fire On</i>.
+ <p>
+ </p>
+ <h4>Konfiguration</h4>
+ <ul>
+   <li><b>State</b> - Verweis auf den gemeinsamen Zustand. Er wird separat definiert, damit ihn viele <i>getState</i>- und <i>setState</i>-Nodes gemeinsam nutzen können.</li>
+   <li><b>Fire On</b> - Der aktuelle Zustand wird bei einem oder beiden von zwei Ereignissen gesendet. Mit <i>Initializing</i> wird der Flow nur bei der Initialisierung ausgelöst, mit <i>State Change</i> nur bei einer Zustandsänderung, mit <i>Both</i> bei beidem. Beim Update von einer früheren Version wird <i>Both</i> gewählt, wenn bisher <i>Init</i> angehakt war, sonst <i>State Change</i>, damit das bisherige Verhalten erhalten bleibt.</li>
+ </ul>
+ <h4>Nachrichten</h4>
+ Startet dieser Node einen neuen Flow, enthält das <i>msg</i>-Objekt:
+ <ul>
+   <li><b>msg.topic</b> - Der Name des Zustands (<i>State Name</i>).</li>
+   <li><b>msg.payload</b> - Der aktuelle (neue) Zustandswert.</li>
+   <li><b>msg.state</b> - Das vollständige Zustandsobjekt mit folgenden Elementen:
+     <ul>
+       <li><b>value</b> - Aktueller Zustandswert</li>
+       <li><b>prev</b> - Vorheriger Zustandswert</li>
+       <li><b>timestamp</b> - Zeitpunkt der Zustandsänderung in Millisekunden seit 1.1.1970 (wie Date.now())</li>
+       <li><b>history</b> - Ein Array von Zustandsänderungen als <pre>{val:value, ts:timestamp}</pre>-Objekte, von der neuesten zur ältesten sortiert</li>
+     </ul>
+   </li>
+ </ul>
+
+</script>

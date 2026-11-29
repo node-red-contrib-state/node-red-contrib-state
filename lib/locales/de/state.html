@@ -1,0 +1,24 @@
+<script type="text/x-red" data-help-name="shared-state">
+ <h4>Gemeinsamer Zustand</h4>
+ <hr/>
+ <h4>Elemente</h4>
+ <ul>
+   <li><b>State Name</b> - Name des persistenten gemeinsamen Zustands. Über diesen Schlüssel wird der Zustand identifiziert; er muss ein gültiger JavaScript-Variablenname sein.</li>
+   <li><b>Label</b> - Die Beschriftung, die am State-Node angezeigt wird.</li>
+   <li><b>Persist</b> - Legt fest, ob der Zustand einen Neustart von Node-RED übersteht.
+     <ul>
+       <li><i>Off</i> - Zustand und Historie werden nur im Speicher gehalten. Auf den Datenträger wird nichts geschrieben, eine vorhandene Zustandsdatei wird beim Start aber trotzdem geladen.</li>
+       <li><i>On</i> - Zustand und Historie werden auf den Datenträger geschrieben. Jeder Schreibvorgang geht zunächst in eine temporäre Datei, die auf den Datenträger geschrieben wird und dann die Zustandsdatei ersetzt. So hinterlässt ein Absturz oder Stromausfall nie eine halb geschriebene Datei.</li>
+       <li><i>On, keep backup file</i> - Wie <i>On</i>, zusätzlich wird bei jedem Speichern derselbe Inhalt nach <code>&lt;name&gt;.bkp</code> geschrieben. Fehlt die Zustandsdatei beim Start oder enthält sie kein gültiges JSON, wird sie aus der Sicherung wiederhergestellt und eine Warnung protokolliert. Eine Zustandsdatei mit ungültigem JSON wird als <code>&lt;name&gt;.corrupt</code> aufbewahrt.</li>
+     </ul>
+     Neue Zustände stehen standardmäßig auf <i>On</i>. Zustände, die mit einer früheren Version angelegt wurden, verwenden <i>On</i>, wenn History größer als 0 ist, sonst <i>Off</i>.</li>
+   <li><b>History</b> - Anzahl der Zustandsänderungen, die aufbewahrt werden. 0 bedeutet keine Historie. History bestimmt nicht mehr, ob der Zustand gespeichert wird; dafür ist Persist zuständig.</li>
+   <li><b>History interval</b> - Mindestabstand in ms zwischen zwei Einträgen der Historie. Zustandsänderungen werden immer gespeichert (sofern Persist aktiviert ist); diese Einstellung begrenzt nur, wie oft die Historie fortgeschrieben wird. 0 (oder leer) zeichnet jede Zustandsänderung auf.</li>
+ </ul>
+ <h4>Optionale Metadaten</h4>
+ Die Zustandsdefinition lässt sich um Metadaten erweitern. Damit kann ein Datentyp sichergestellt, in andere Maßeinheiten umgerechnet und mit Tags das Auffinden von State-Nodes erleichtert werden.
+ <ul>
+   <li><b>Data Type</b> - Legt einen Datentyp fest, damit der Wert den richtigen JavaScript-Datentyp hat. Beim Setzen des Zustands werden einfache Typumwandlungen vorgenommen; zusätzlich sind etwa eine Begrenzung auf min/max und die Berücksichtigung von Maßeinheiten möglich. Zustände mit kompatiblen Maßeinheiten lassen sich hintereinanderschalten, um Werte in eine andere Maßeinheit umzurechnen.</li>
+   <li><b>Tags</b> - Kommagetrennte Liste von Tags, mit denen sich der State-Node einordnen lässt.</li>
+ </ul>
+</script>
