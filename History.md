@@ -3,6 +3,7 @@
 
   * Clear error instead of TypeError when global 'state' is already used (#8)
   * German README (README.de.md); README typo fixes
+  * German help texts in the editor
 
 1.7.0 - 11/26/2026
 ==================

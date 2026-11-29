@@ -117,7 +117,7 @@
 <script type="text/x-red" data-help-name="get-shared-state">
  <h4>Get Shared State</h4>
  <hr/>
- This triggers a new flow on state change.
+ This triggers a new flow on initialization and/or on state change, as selected in <i>Fire On</i>.
  <p>
  </p>
  <h4>Configuration</h4>
@@ -128,6 +128,7 @@
  <h4>Message Flows</h4>
  When this starts a new flow, the <i>msg</i> object contains
  <ul>
+   <li><b>msg.topic</b> - The name of the state (<i>State Name</i>).</li>
    <li><b>msg.payload</b> - This contains the current (new) state value.</li>
    <li><b>msg.state</b> - This contains the full state object, with the following elements:
      <ul>
