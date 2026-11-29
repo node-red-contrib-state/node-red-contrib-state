@@ -98,6 +98,11 @@ custom nodes needing to use logical state to perform their task.
 The keys in the _state_ object are the state names, and the values are the same structure
 as the _msg.state_ object defined in the getState node above.
 
+The global context key _state_ is reserved for this: if your flows already use it for a
+non-object value (e.g. `global.set("state", 0)`), the shared-state nodes log an error and leave
+your value untouched, and get/set nodes keep working, but shared states are then not available
+via `global.get("state")`.
+
 An example using the function node:
 
 ```
