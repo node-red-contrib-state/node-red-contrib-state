@@ -1,3 +1,8 @@
+1.7.1 - unreleased
+==================
+
+  * Clear error instead of TypeError when global 'state' is already used (#8)
+
 1.7.0 - 11/26/2026
 ==================
 

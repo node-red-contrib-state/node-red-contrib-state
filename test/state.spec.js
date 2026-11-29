@@ -411,3 +411,78 @@ describe('shared state persistence', function () {
     });
   });
 });
+
+describe('global context key "state" (#8)', function () {
+  this.timeout(10000);
+  let dir;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'state-test-'));
+    process.chdir(dir);
+    stateNode._resetGlobalStateFallback();
+  });
+  afterEach(async () => {
+    await helper.unload();
+    helper.settings({});
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  const flow = [
+    { id:'s1', type:'shared-state', name:'isLightON', dataType:'bool', historyCount:2, persist:'off', wires:[] },
+    { id:'s2', type:'shared-state', name:'other', dataType:'num', historyCount:0, persist:'off', wires:[] },
+    { id:'w', type:'set-shared-state', state:'s1', wires:[[]] },
+    { id:'g', type:'get-shared-state', state:'s1', triggerOnChange:true, wires:[['h']] },
+    { id:'h', type:'helper' },
+  ];
+  const errors = () => helper.log().args
+    .map(a => a[0])
+    .filter(m => m && m.level === helper.log().ERROR)
+    .map(m => String(m.msg));
+  const loadWithGlobalState = async (value) => {
+    if (value !== undefined) {
+      helper.settings({ functionGlobalContext: { state: value } });
+    }
+    await helper.load([stateNode, getStateNode, setStateNode], flow);
+    return helper.getNode('s1');
+  };
+
+  for (const [label, value] of [['0', 0], ['a string', 'on'], ['null', null], ['an array', [1]]]) {
+    it(`keeps working without touching global.state when it is ${label}`, async function () {
+      const s = await loadWithGlobalState(value);
+      const collisions = errors().filter(m => /Global context key 'state' is already used/.test(m));
+      assert.equal(collisions.length, 1, 'reported once, not per state node');
+      assert.match(collisions[0], /Rename your own global 'state' variable/);
+      assert.ok(!errors().some(m => /TypeError/.test(m)));
+
+      const received = new Promise(r => helper.getNode('h').on('input', r));
+      helper.getNode('w').receive({ payload: true });
+      const msg = await received;
+      assert.equal(msg.payload, true);
+      assert.equal(s.value, true);
+      assert.deepEqual(s.globalState.isLightON.value, true);
+      assert.deepEqual(s.context().global.get('state'), value);
+    });
+  }
+
+  it('includes the type and value in the message', async function () {
+    await loadWithGlobalState(0);
+    assert.ok(errors().some(m => m.includes('(number 0)')));
+  });
+
+  it('creates global.state as an object when it is missing', async function () {
+    const s = await loadWithGlobalState(undefined);
+    assert.equal(errors().length, 0);
+    await s.update(true);
+    assert.equal(s.context().global.get('state').isLightON.value, true);
+    assert.ok('other' in s.context().global.get('state'));
+  });
+
+  it('uses an existing global.state object', async function () {
+    const existing = { foreign: 1 };
+    const s = await loadWithGlobalState(existing);
+    assert.equal(errors().length, 0);
+    await s.update(true);
+    const global = s.context().global.get('state');
+    assert.equal(global.foreign, 1);
+    assert.equal(global.isLightON.value, true);
+  });
+});
