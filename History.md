@@ -1,4 +1,4 @@
-1.7.2 - unreleased
+1.7.2 - 12/09/2026
 ==================
 
   * Publish state changes even if saving the state file fails; log write
