@@ -1,3 +1,10 @@
+1.8.0 - unreleased
+==================
+
+  * Optional status on get/set nodes: value, time of last change,
+    write errors (#41)
+
+
 1.7.2 - unreleased
 ==================
 
