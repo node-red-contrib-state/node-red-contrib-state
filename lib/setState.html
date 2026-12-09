@@ -33,6 +33,7 @@
         triggerOnChange: {value:true},
         provideOutput: {value:false},
         outputs: {value:0},
+        showStatus: {value:true},   // existing nodes without the field: on as well (#41)
       },
       inputs: 1,
       outputs: 0,
@@ -72,6 +73,11 @@
       },
       oneditprepare: function() {
         let node = this;
+        // Nodes from earlier versions have no showStatus field but always showed
+        // a status: show the box checked, so opening and saving keeps it on (#41)
+        if (node.showStatus === undefined) {
+          $('#node-input-showStatus').prop('checked', true);
+        }
   		if (node.triggerOnInit && 
 			(typeof(node.triggerOnChange) === "undefined" || node.triggerOnChange)) {
 			$('#triggerOnBoth').prop('checked',true);	// Default to both like the previous version		
@@ -122,6 +128,12 @@
     <span>Both</span>&nbsp;
 </div>
 
+<div class="form-row">
+    <label for="node-input-showStatus"><i style="width:20px; text-align:left;" class="fa fa-info-circle"></i> Status</label>
+    <input type="checkbox" id="node-input-showStatus" style="display:inline-block; width:15px; vertical-align:baseline;">
+    <span>Show status</span>&nbsp;
+</div>
+
 </script>
 
 <!-- Help Text -->
@@ -136,5 +148,6 @@
    <li><b>State</b> - Reference to the shared state. It is defined independently to be shared among many <i>getState</i> and <i>setState</i> nodes.</li>
    <li><b>Provide output</b> - Place an output handle on the node for connecting to downstream nodes</li>
    <li><b>Fire on</b> - The current state will be sent on either or both of two events when <i>Provide output</i> is checked.  If <i>Initializing</i> is selected this flow will be triggered on initialization only.  If <i>State Change</i> is selected then it will be triggered on state change only. When <i>Both</i> is selected it will trigger on either.  Updating from earlier versions will result in <i>Both</i> being selected if <i>Init</i> was previously checked, or <i>State Change</i> if not, so that original behavior is maintained.</li>
+   <li><b>Show status</b> - Shows the current value (with the unit abbreviation, if the state has a unit) and the time of the last change below the node, e.g. <code>21.5 C · 14:03:22</code>; for a change on an earlier day date and time, e.g. <code>2026-12-08 18:30</code>. Long values and objects (as JSON) are shortened to about 25 characters; unit and time are always shown in full. A grey ring <i>no value</i> means the state has no value yet. A red ring <i>write failed</i> means the state file can't be written; it is replaced by the value again as soon as a write succeeds. On by default, also for nodes from earlier versions. Independently of this option, Node-RED can hide the status of all nodes under <i>Settings → View</i>.</li>
  </ul>
 </script>

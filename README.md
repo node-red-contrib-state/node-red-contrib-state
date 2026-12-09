@@ -92,6 +92,17 @@ because they serialize nicely, they work well for `Date()` construction, and the
 computing durations between timestamps. The `config` element is the state configuration, containing
 any metadata defined on the state node such as data type, unit of measure, etc.
 
+### Node Status
+
+With _Show status_ checked (the default, also for nodes from earlier versions), getState and
+setState nodes show the current value (with the unit abbreviation, if any) and the time of the last
+change below the node, e.g. `21.5 C · 14:03:22`, or `2026-12-08 18:30` for a change on an earlier
+day. Long values and objects (as JSON) are shortened to about 25 characters; unit and time are
+always shown in full. A grey ring _no value_ means the state has no value yet; a red ring _write
+failed_ means the state file can't be written, until a write succeeds again. Uncheck _Show status_
+to turn the status off for a node. Node-RED can also hide the status of all nodes under _Settings →
+View_.
+
 ### Shared State with Global Context
 
 The global context object contains a _state_ element - an object containing the current state 
