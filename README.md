@@ -68,8 +68,9 @@ then made available to all mechanisms described in the _Getting State_ section b
 saved to disk only if the state node's _Persist_ option is on (see _Shared State Storage_):
 
 - With _Persist_ off, the new state is available immediately.
-- With _Persist_ on, the new state is available once it has been saved. If saving fails, an
-  error is logged and the getters keep the previous state.
+- With _Persist_ on, the new state is available once it has been saved. If saving fails, the
+  new state is still made available, the error is logged (Node-RED log and debug sidebar),
+  and the file is brought up to date on the next save.
 
 If data type is specified, setting state will assure the correct data type is represented.
 

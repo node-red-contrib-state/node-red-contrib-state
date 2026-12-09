@@ -70,7 +70,8 @@ _Speicherung des gemeinsamen Zustands_):
 
 - Mit _Persist_ aus steht der neue Zustand sofort zur Verfügung.
 - Mit _Persist_ an steht der neue Zustand zur Verfügung, sobald er gespeichert wurde. Schlägt das Speichern
-  fehl, wird ein Fehler protokolliert und die abfragenden Nodes behalten den vorherigen Zustand.
+  fehl, steht der neue Zustand trotzdem zur Verfügung, der Fehler wird protokolliert (Node-RED-Log und
+  Debug-Seitenleiste), und die Datei wird beim nächsten Speichern auf den aktuellen Stand gebracht.
 
 Ist ein Datentyp festgelegt, sorgt das Setzen des Zustands dafür, dass der Wert diesen Datentyp hat.
 
