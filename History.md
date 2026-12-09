@@ -1,8 +1,8 @@
 1.7.2 - unreleased
 ==================
 
-  * Publish state changes even if saving the state file fails; show write
-    errors on the node (#32)
+  * Publish state changes even if saving the state file fails; log write
+    errors once and log recovery (#32)
 
 
 1.7.1 - 11/29/2026

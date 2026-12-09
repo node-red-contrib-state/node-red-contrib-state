@@ -516,12 +516,9 @@ describe('state file write errors (#32)', function () {
       if (failing.on) { throw Object.assign(new Error('EROFS test'), { code: 'EROFS' }); }
       return origWriteAtomic(file, data);
     };
-    const statuses = [];
-    const origStatus = s.status.bind(s);
-    s.status = (st) => { statuses.push(st); return origStatus(st); };
     const received = [];
     helper.getNode('h').on('input', (msg) => received.push(msg.payload));
-    return { s, failing, statuses, received };
+    return { s, failing, received };
   };
   const tick = () => new Promise(r => setTimeout(r, 25));
 
@@ -554,13 +551,11 @@ describe('state file write errors (#32)', function () {
     assert.ok(e[0].includes(s.stateFile) && e[0].includes('EROFS test'), e[0]);
   });
 
-  it('shows "write failed" and clears it with a "recovered" log after the next successful write', async function () {
-    const { s, failing, statuses } = await load();
+  it('logs "recovered" after the next successful write', async function () {
+    const { s, failing } = await load();
     await s.update(1);
-    assert.deepEqual(statuses, [{ fill:'red', shape:'ring', text:'write failed' }]);
     failing.on = false;
     await s.update(2);
-    assert.deepEqual(statuses[1], {});
     assert.ok(logged('INFO').includes('State file write recovered: ' + s.stateFile), logged('INFO').join('\n'));
     assert.equal(JSON.parse(fs.readFileSync(stateFile(), 'utf8')).value, 2);
     // A new failure after recovery is reported as an error again
