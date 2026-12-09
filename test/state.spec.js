@@ -486,3 +486,104 @@ describe('global context key "state" (#8)', function () {
     assert.equal(global.isLightON.value, true);
   });
 });
+
+describe('state file write errors (#32)', function () {
+  this.timeout(10000);
+  let dir;
+  beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'state-test-')); process.chdir(dir); });
+  afterEach(async () => { await helper.unload(); fs.rmSync(dir, { recursive: true, force: true }); });
+
+  const flow = [
+    { id:'s', type:'shared-state', name:'st', dataType:'num', persist:'on', historyCount:0, saveInterval:'0', wires:[] },
+    { id:'g', type:'get-shared-state', state:'s', triggerOnChange:true, wires:[['h']] },
+    { id:'h', type:'helper' },
+  ];
+  const stateFile = () => path.join(dir, 'shared-state', 'st');
+  const logged = (level) => helper.log().args
+    .map(a => a[0])
+    .filter(m => m && m.level === helper.log()[level])
+    .map(m => m.msg);
+
+  // Load the flow and make writes fail while `failing.on` is true.
+  const load = async () => {
+    await helper.load([stateNode, getStateNode], flow);
+    const s = helper.getNode('s');
+    await s.io;
+    const failing = { on: true, attempts: 0 };
+    const origWriteAtomic = s.writeAtomic.bind(s);
+    s.writeAtomic = async (file, data) => {
+      failing.attempts++;
+      if (failing.on) { throw Object.assign(new Error('EROFS test'), { code: 'EROFS' }); }
+      return origWriteAtomic(file, data);
+    };
+    const statuses = [];
+    const origStatus = s.status.bind(s);
+    s.status = (st) => { statuses.push(st); return origStatus(st); };
+    const received = [];
+    helper.getNode('h').on('input', (msg) => received.push(msg.payload));
+    return { s, failing, statuses, received };
+  };
+  const tick = () => new Promise(r => setTimeout(r, 25));
+
+  it('publishes the new value to getters and global.state although saving fails', async function () {
+    const { s, received } = await load();
+    await s.update(5);
+    await tick();
+    assert.deepEqual(received, [5]);
+    assert.equal(s.value, 5);
+    const globalState = helper.getNode('s').context().global.get('state');
+    assert.equal(globalState.st.value, 5);
+    assert.equal(fs.existsSync(stateFile()), false);
+  });
+
+  it('does not emit again when the same value is set after a failed save', async function () {
+    const { s, received } = await load();
+    await s.update(5);
+    await s.update(5);
+    await tick();
+    assert.deepEqual(received, [5]);
+  });
+
+  it('logs only the first of several consecutive failures as an error', async function () {
+    const { s } = await load();
+    await s.update(1);
+    await s.update(2);
+    await s.update(3);
+    const e = logged('ERROR').filter(m => /Error writing state file/.test(m));
+    assert.equal(e.length, 1, e.join('\n'));
+    assert.ok(e[0].includes(s.stateFile) && e[0].includes('EROFS test'), e[0]);
+  });
+
+  it('shows "write failed" and clears it with a "recovered" log after the next successful write', async function () {
+    const { s, failing, statuses } = await load();
+    await s.update(1);
+    assert.deepEqual(statuses, [{ fill:'red', shape:'ring', text:'write failed' }]);
+    failing.on = false;
+    await s.update(2);
+    assert.deepEqual(statuses[1], {});
+    assert.ok(logged('INFO').includes('State file write recovered: ' + s.stateFile), logged('INFO').join('\n'));
+    assert.equal(JSON.parse(fs.readFileSync(stateFile(), 'utf8')).value, 2);
+    // A new failure after recovery is reported as an error again
+    failing.on = true;
+    await s.update(3);
+    assert.equal(logged('ERROR').filter(m => /Error writing state file/.test(m)).length, 2);
+  });
+
+  it('makes a last write attempt on close if the last write failed', async function () {
+    const { s, failing } = await load();
+    await s.update(7);
+    assert.equal(failing.attempts, 1);
+    failing.on = false;
+    await helper.unload();
+    assert.equal(failing.attempts, 2);
+    assert.equal(JSON.parse(fs.readFileSync(stateFile(), 'utf8')).value, 7);
+  });
+
+  it('does not write again on close if the last write succeeded', async function () {
+    const { s, failing } = await load();
+    failing.on = false;
+    await s.update(7);
+    await helper.unload();
+    assert.equal(failing.attempts, 1);
+  });
+});
