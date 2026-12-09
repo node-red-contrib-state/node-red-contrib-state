@@ -1,8 +1,9 @@
 1.8.0 - unreleased
 ==================
 
-  * Optional status on get/set nodes: value, time of last change,
-    write errors (#41)
+  * Status now also shows the time of the last change and write errors;
+    can be turned off per node with 'Show status' (on by default, also
+    for existing nodes) (#41)
 
 
 1.7.2 - unreleased

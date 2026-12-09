@@ -7,7 +7,9 @@ const stateNode = require('../lib/state');
 const getStateNode = require('../lib/getState');
 const setStateNode = require('../lib/setState');
 
-const { formatStatusValue, formatStatusTime } = getStateNode;
+const vm = require('vm');
+
+const { formatStatusValue, formatStatusTime, formatStatusText } = getStateNode;
 
 describe('node status (#41)', function () {
   this.timeout(10000);
@@ -60,6 +62,27 @@ describe('node status (#41)', function () {
       assert.equal(formatStatusTime(0, now), '');
       assert.equal(formatStatusTime(undefined, now), '');
       assert.equal(formatStatusTime('bogus', now), '');
+    });
+  });
+
+  describe('formatStatusText', function () {
+    const now = new Date(2026, 11, 9, 20, 15, 0).getTime();
+    const today = new Date(2026, 11, 9, 14, 32, 5).getTime();
+    const earlier = new Date(2026, 11, 1, 6, 7, 0).getTime();
+
+    it('shows "<value> <unit> · <time>" with the unit abbreviation', function () {
+      assert.equal(formatStatusText(21.5, 'C', today, now), '21.5 C · 14:32:05');
+      assert.equal(formatStatusText(3, 'kWh', earlier, now), '3 kWh · 2026-12-01 06:07');
+    });
+
+    it('leaves out a missing unit or time', function () {
+      assert.equal(formatStatusText('open', undefined, today, now), 'open · 14:32:05');
+      assert.equal(formatStatusText(21.5, 'C', 0, now), '21.5 C');
+    });
+
+    it('shortens only the value, never the unit or the time', function () {
+      const long = '9'.repeat(40);
+      assert.equal(formatStatusText(long, 'm3/h', earlier, now), '9'.repeat(24) + '… m3/h · 2026-12-01 06:07');
     });
   });
 
@@ -185,18 +208,47 @@ describe('node status (#41)', function () {
       assert.deepEqual(statusCalls('w'), []);
     });
 
-    it('treats nodes without the field (earlier versions) as off', async function () {
+    it('treats nodes without the field (earlier versions) as on', async function () {
       const f = flow();
       delete f[1].showStatus;
       delete f[2].showStatus;
       const s = await load(f);
-      assert.equal(helper.getNode('g').showStatus, false);
-      assert.equal(helper.getNode('w').showStatus, false);
-      breakWrites(s);
+      for (const id of ['g', 'w']) {
+        assert.equal(helper.getNode(id).showStatus, true);
+        assert.deepEqual(lastStatus(id), { fill:'grey', shape:'ring', text:'no value' });
+      }
       await s.update('a');
       await tick();
-      assert.deepEqual(statusCalls('g'), []);
-      assert.deepEqual(statusCalls('w'), []);
+      for (const id of ['g', 'w']) {
+        assert.equal(lastStatus(id).text.match(today)[1], 'a');
+      }
+      breakWrites(s);
+      await s.update('b');
+      await tick();
+      assert.deepEqual(lastStatus('g'), { fill:'red', shape:'ring', text:'write failed' });
+    });
+
+    it('shows the unit abbreviation of a numeric state, in the green dot of earlier versions', async function () {
+      const f = flow();
+      Object.assign(f[0], { dataType: 'num', unit: 'C' });
+      const s = await load(f);
+      await s.update(21.5);
+      await tick();
+      for (const id of ['g', 'w']) {
+        const st = lastStatus(id);
+        assert.equal(st.fill, 'green');
+        assert.equal(st.shape, 'dot');
+        assert.equal(st.text, '21.5 C · ' + formatStatusTime(s.timestamp));
+      }
+    });
+
+    it('shows no unit for non-numeric states', async function () {
+      const f = flow();
+      Object.assign(f[0], { dataType: 'str', unit: 'C' });
+      const s = await load(f);
+      await s.update('warm');
+      await tick();
+      assert.equal(lastStatus('g').text.match(today)[1], 'warm');
     });
 
     it('defaults new nodes to on in the editor', function () {
@@ -206,6 +258,40 @@ describe('node status (#41)', function () {
         assert.match(html, /id="node-input-showStatus"/, file);
       }
     });
+
+    // Runs the editor registration script of an .html file with a minimal
+    // RED/jQuery stand-in and calls oneditprepare for the given node. Returns
+    // the values oneditprepare set with .prop('checked', ...), by selector.
+    const editorPrepare = (file, node) => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8');
+      const script = html.match(/<script type="text\/javascript">([\s\S]*?)<\/script>/)[1];
+      let def;
+      const checked = {};
+      const $ = (selector) => {
+        const el = new Proxy({}, { get: (t, k) => (k === 'prop'
+          ? (name, value) => { if (name === 'checked' && value !== undefined) { checked[selector] = value; } return el; }
+          : () => el) });
+        return el;
+      };
+      vm.runInNewContext(script, { RED: { nodes: { registerType: (type, d) => { def = d; } } }, $ });
+      def.oneditprepare.call(node);
+      return checked;
+    };
+
+    for (const file of ['getState.html', 'setState.html']) {
+      it(`${file}: shows "Show status" checked for a node without the field`, function () {
+        const checked = editorPrepare(file, { triggerOnInit: true, triggerOnChange: true });
+        assert.strictEqual(checked['#node-input-showStatus'], true);
+      });
+
+      it(`${file}: leaves an explicit setting to the editor`, function () {
+        // Node-RED itself fills the checkbox from node.showStatus before oneditprepare
+        for (const showStatus of [true, false]) {
+          const checked = editorPrepare(file, { triggerOnInit: true, triggerOnChange: true, showStatus });
+          assert.strictEqual(checked['#node-input-showStatus'], undefined);
+        }
+      });
+    }
 
     it('leaves no listeners behind after several partial redeploys', async function () {
       const f = flow();

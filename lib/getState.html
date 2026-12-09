@@ -31,7 +31,7 @@
         name: {value:""},
         triggerOnInit: {value:true},
         triggerOnChange: {value:true},
-        showStatus: {value:true},   // new nodes; existing nodes without the field: off (#41)
+        showStatus: {value:true},   // existing nodes without the field: on as well (#41)
       },
       inputs: 0,
       outputs: 1,
@@ -63,6 +63,11 @@
 			// @colincoder Changes to make trigger modes more flexible
 	  oneditprepare: function() {
         let node = this;
+        // Nodes from earlier versions have no showStatus field but always showed
+        // a status: show the box checked, so opening and saving keeps it on (#41)
+        if (node.showStatus === undefined) {
+          $('#node-input-showStatus').prop('checked', true);
+        }
 //		console.log(node);
 		if (node.triggerOnInit && 
 			(typeof(node.triggerOnChange) === "undefined" || node.triggerOnChange)) {
@@ -131,7 +136,7 @@
  <ul>
    <li><b>State</b> - Reference to the shared state. It is defined independently to be shared among many <i>getState</i> and <i>setState</i> nodes.</li>
    <li><b>Fire on</b> - The current state will be sent on either or both of two events.  If <i>Initializing</i> is selected this flow will be triggered on initialization only.  If <i>State Change</i> is selected then it will be triggered on state change only. When <i>Both</i> is selected it will trigger on either.  Updating from earlier versions will result in <i>Both</i> being selected if <i>Init</i> was previously checked, or <i>State Change</i> if not, so that original behavior is maintained.</li>
-   <li><b>Show status</b> - Shows the current value and the time of the last change below the node, e.g. <code>21.5 · 14:03:22</code>; for a change on an earlier day date and time, e.g. <code>2026-12-08 18:30</code>. Long values and objects (as JSON) are shortened to about 25 characters. A grey ring <i>no value</i> means the state has no value yet. A red ring <i>write failed</i> means the state file can't be written; it is replaced by the value again as soon as a write succeeds. On for new nodes; nodes from earlier versions have it off. Independently of this option, Node-RED can hide the status of all nodes under <i>Settings → View</i>.</li>
+   <li><b>Show status</b> - Shows the current value (with the unit abbreviation, if the state has a unit) and the time of the last change below the node, e.g. <code>21.5 C · 14:03:22</code>; for a change on an earlier day date and time, e.g. <code>2026-12-08 18:30</code>. Long values and objects (as JSON) are shortened to about 25 characters; unit and time are always shown in full. A grey ring <i>no value</i> means the state has no value yet. A red ring <i>write failed</i> means the state file can't be written; it is replaced by the value again as soon as a write succeeds. On by default, also for nodes from earlier versions. Independently of this option, Node-RED can hide the status of all nodes under <i>Settings → View</i>.</li>
  </ul>
  <h4>Message Flows</h4>
  When this starts a new flow, the <i>msg</i> object contains

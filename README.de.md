@@ -96,13 +96,14 @@ alle Metadaten, die am State-Node festgelegt sind, etwa Datentyp oder Maßeinhei
 
 ### Statusanzeige
 
-Ist _Show status_ angehakt (Standard bei neuen Nodes), zeigen getState- und setState-Nodes unter dem Node
-den aktuellen Wert und die Zeit der letzten Änderung, z. B. `21.5 · 14:03:22`, bzw. `2026-12-08 18:30` bei
-einer Änderung an einem früheren Tag. Lange Werte und Objekte (als JSON) werden auf etwa 25 Zeichen gekürzt.
-Ein grauer Ring _no value_ bedeutet, dass der Zustand noch keinen Wert hat; ein roter Ring _write failed_,
-dass die Zustandsdatei nicht geschrieben werden kann – bis ein Schreibvorgang wieder gelingt. Bei Nodes aus
-früheren Versionen ist _Show status_ ausgeschaltet. Node-RED kann die Statusanzeige aller Nodes zusätzlich
-unter _Einstellungen → Ansicht_ ausblenden.
+Ist _Show status_ angehakt (Standard, auch bei Nodes aus früheren Versionen), zeigen getState- und
+setState-Nodes unter dem Node den aktuellen Wert (mit dem Kürzel der Maßeinheit, falls vorhanden) und die Zeit
+der letzten Änderung, z. B. `21.5 C · 14:03:22`, bzw. `2026-12-08 18:30` bei einer Änderung an einem früheren
+Tag. Lange Werte und Objekte (als JSON) werden auf etwa 25 Zeichen gekürzt; Einheit und Zeit werden immer
+vollständig angezeigt. Ein grauer Ring _no value_ bedeutet, dass der Zustand noch keinen Wert hat; ein roter
+Ring _write failed_, dass die Zustandsdatei nicht geschrieben werden kann – bis ein Schreibvorgang wieder
+gelingt. Ohne Haken bei _Show status_ zeigt der Node keinen Status. Node-RED kann die Statusanzeige aller
+Nodes zusätzlich unter _Einstellungen → Ansicht_ ausblenden.
 
 ### Gemeinsamer Zustand im globalen Kontext
 
