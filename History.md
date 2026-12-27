@@ -1,4 +1,4 @@
-1.8.0 - unreleased
+1.8.0 - 12/27/2026
 ==================
 
   * Status now also shows the time of the last change and write errors;
